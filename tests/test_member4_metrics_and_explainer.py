@@ -71,10 +71,10 @@ def test_masked_evaluation_and_val_threshold_tuning() -> None:
 
 
 def test_gnn_explainer_end_to_end() -> None:
-    """Verify GNNExplainer runs on a 44-node-dim / 10-edge-dim molecule graph."""
+    """Verify GNNExplainer runs on a 3-atom / 44-node-dim / 10-edge-dim molecule graph for CCO."""
     torch.manual_seed(42)
-    x = torch.randn((5, 44), dtype=torch.float32)
-    edge_index = torch.tensor([[0, 1, 1, 2, 2, 3, 3, 4], [1, 0, 2, 1, 3, 2, 4, 3]], dtype=torch.long)
+    x = torch.randn((3, 44), dtype=torch.float32)
+    edge_index = torch.tensor([[0, 1, 1, 2], [1, 0, 2, 1]], dtype=torch.long)
     edge_attr = torch.randn((edge_index.shape[1], 10), dtype=torch.float32)
     data = Data(x=x, edge_index=edge_index, edge_attr=edge_attr)
 
@@ -88,7 +88,7 @@ def test_gnn_explainer_end_to_end() -> None:
         top_k_atoms=3,
         seed=42,
     )
-    assert result.node_importance.shape == (5,)
-    assert result.edge_importance.shape == (8,)
+    assert result.node_importance.shape == (3,)
+    assert result.edge_importance.shape == (4,)
     assert 0.0 <= result.predicted_prob <= 1.0
     assert len(result.svg_or_png_bytes) > 100
