@@ -1,29 +1,28 @@
-# Python & environments
+# Python & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
-build/
-dist/
-.venv/
-venv/
-env/
 .pytest_cache/
 .ipynb_checkpoints/
+venv/
+.venv/
+env/
 
-# Large datasets, graph caches, and model checkpoints
-data/raw/*
-!data/raw/.gitkeep
+# Large datasets, frozen tensors & checkpoints
+data/raw/
 data/processed/*.pt
-checkpoints/
+data/processed/*.csv
+data/processed/*.csv.gz
 *.ckpt
+*.pt
 *.pth
-*.safetensors
+*.h5
 *.onnx
 
-# OS & editor files
+# Local OS / editor artifacts
 .DS_Store
 Thumbs.db
 .vscode/*
 !.vscode/settings.json
-.vscode/
+!.vscode/tasks.json
