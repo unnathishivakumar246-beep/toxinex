@@ -1,10 +1,15 @@
-"""Generate notebooks/04_gnn_explainer_viz.ipynb and baseline/sample figures for Member 4."""
-
 from __future__ import annotations
 
 from pathlib import Path
+import sys
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
 import json
 import random
+from typing import List
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -84,18 +89,21 @@ def generate_summary_figures(figures_dir: Path) -> None:
     figures_dir.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(42)
 
-    # Simulated masked validation & test probabilities for demonstration when checkpoints aren't present yet.
     val_y = rng.integers(0, 2, size=(120, 3)).astype(np.float64)
     val_mask = (rng.random(size=(120, 3)) > 0.25).astype(np.float64)
     val_y[val_mask == 0] = np.nan
-    val_prob = np.clip(0.35 + 0.35 * np.nan_to_num(val_y, nan=0.0) + rng.normal(0, 0.15, (120, 3)), 0.01, 0.99)
+    val_prob = np.clip(
+        0.35 + 0.35 * np.nan_to_num(val_y, nan=0.0) + rng.normal(0, 0.15, (120, 3)), 0.01, 0.99
+    )
 
     thresholds = tune_thresholds_on_val(val_y, val_prob, val_mask)
 
     test_y = rng.integers(0, 2, size=(120, 3)).astype(np.float64)
     test_mask = (rng.random(size=(120, 3)) > 0.25).astype(np.float64)
     test_y[test_mask == 0] = np.nan
-    test_prob = np.clip(0.35 + 0.35 * np.nan_to_num(test_y, nan=0.0) + rng.normal(0, 0.15, (120, 3)), 0.01, 0.99)
+    test_prob = np.clip(
+        0.35 + 0.35 * np.nan_to_num(test_y, nan=0.0) + rng.normal(0, 0.15, (120, 3)), 0.01, 0.99
+    )
 
     report = evaluate_predictions(test_y, test_prob, test_mask, thresholds=thresholds)
     save_metrics_report(report, figures_dir / "sample_evaluation_report.json")
@@ -131,7 +139,7 @@ def build_notebook(notebook_path: Path, figures_dir: Path) -> None:
             "metadata": {},
             "source": [
                 "# ToxiNex — GNNExplainer & RDKit Substructure Interpretability\n",
-                "Targets evaluated: **NR-AR**, **SR-MMP**, **SR-p53** with validation-only thresholds and honest toxicophore alignment notes."
+                "Targets evaluated: **NR-AR**, **SR-MMP**, **SR-p53** with validation-only thresholds and honest toxicophore alignment notes.",
             ],
         },
         {
@@ -163,7 +171,7 @@ def build_notebook(notebook_path: Path, figures_dir: Path) -> None:
                 "    out_file = save_explanation_png(res, figures_dir / f'explainer_{target.lower().replace(\"-\", \"_\")}.png')\n",
                 "    print(target, 'prob:', round(res.predicted_prob, 4), 'alerts:', res.matched_toxicophores)\n",
                 "    print('Note:', res.alignment_note)\n",
-                "    print('Saved:', out_file)\n"
+                "    print('Saved:', out_file)\n",
             ],
         },
     ]
@@ -213,3 +221,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    

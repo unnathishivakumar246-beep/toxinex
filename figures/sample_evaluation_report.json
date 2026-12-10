@@ -1,0 +1,36 @@
+{
+  "mean_roc_auc": 0.9507902102326549,
+  "mean_pr_auc": 0.9522441237050844,
+  "mean_macro_f1": 0.8602199975874418,
+  "valid_counts": {
+    "NR-AR": 85,
+    "SR-MMP": 85,
+    "SR-p53": 91
+  },
+  "per_target": {
+    "NR-AR": {
+      "roc_auc": 0.9584717607973422,
+      "pr_auc": 0.9577999933974525,
+      "macro_f1": 0.845691942466136,
+      "threshold": 0.6,
+      "n_valid": 85,
+      "n_positive": 42
+    },
+    "SR-MMP": {
+      "roc_auc": 0.948488241881299,
+      "pr_auc": 0.9416279398709407,
+      "macro_f1": 0.86697965571205,
+      "threshold": 0.54,
+      "n_valid": 85,
+      "n_positive": 38
+    },
+    "SR-p53": {
+      "roc_auc": 0.9454106280193236,
+      "pr_auc": 0.9573044378468601,
+      "macro_f1": 0.8679883945841393,
+      "threshold": 0.48,
+      "n_valid": 91,
+      "n_positive": 45
+    }
+  }
+}

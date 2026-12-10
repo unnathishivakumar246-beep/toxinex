@@ -1,10 +1,13 @@
-"""Streamlit dashboard for ToxiNex: multi-target toxicity, metrics, and GNNExplainer."""
-
 from __future__ import annotations
 
 from pathlib import Path
 import random
+import sys
 from typing import Dict, List
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 import numpy as np
 import pandas as pd
@@ -109,14 +112,18 @@ def _render_metrics_tab() -> None:
     val_y = rng.integers(0, 2, size=(100, 3)).astype(np.float64)
     val_mask = (rng.random(size=(100, 3)) > 0.2).astype(np.float64)
     val_y[val_mask == 0] = np.nan
-    val_prob = np.clip(0.3 + 0.4 * np.nan_to_num(val_y, nan=0.0) + rng.normal(0, 0.15, (100, 3)), 0.01, 0.99)
+    val_prob = np.clip(
+        0.3 + 0.4 * np.nan_to_num(val_y, nan=0.0) + rng.normal(0, 0.15, (100, 3)), 0.01, 0.99
+    )
 
     tuned_thresholds = tune_thresholds_on_val(val_y, val_prob, val_mask)
 
     test_y = rng.integers(0, 2, size=(100, 3)).astype(np.float64)
     test_mask = (rng.random(size=(100, 3)) > 0.2).astype(np.float64)
     test_y[test_mask == 0] = np.nan
-    test_prob = np.clip(0.3 + 0.4 * np.nan_to_num(test_y, nan=0.0) + rng.normal(0, 0.15, (100, 3)), 0.01, 0.99)
+    test_prob = np.clip(
+        0.3 + 0.4 * np.nan_to_num(test_y, nan=0.0) + rng.normal(0, 0.15, (100, 3)), 0.01, 0.99
+    )
 
     report = evaluate_predictions(test_y, test_prob, test_mask, thresholds=tuned_thresholds)
 
@@ -136,9 +143,18 @@ def _render_metrics_tab() -> None:
 
     st.dataframe(pd.DataFrame(rows), use_container_width=True)
     col1, col2, col3 = st.columns(3)
-    col1.metric("Mean ROC-AUC (Primary)", f"{report['mean_roc_auc']:.4f}" if report["mean_roc_auc"] is not None else "N/A")
-    col2.metric("Mean PR-AUC", f"{report['mean_pr_auc']:.4f}" if report["mean_pr_auc"] is not None else "N/A")
-    col3.metric("Mean Macro F1 (Val-Tuned)", f"{report['mean_macro_f1']:.4f}" if report["mean_macro_f1"] is not None else "N/A")
+    col1.metric(
+        "Mean ROC-AUC (Primary)",
+        f"{report['mean_roc_auc']:.4f}" if report["mean_roc_auc"] is not None else "N/A",
+    )
+    col2.metric(
+        "Mean PR-AUC",
+        f"{report['mean_pr_auc']:.4f}" if report["mean_pr_auc"] is not None else "N/A",
+    )
+    col3.metric(
+        "Mean Macro F1 (Val-Tuned)",
+        f"{report['mean_macro_f1']:.4f}" if report["mean_macro_f1"] is not None else "N/A",
+    )
 
 
 def main() -> None:
@@ -175,10 +191,19 @@ def main() -> None:
                 )
                 left, right = st.columns([1.1, 1.0])
                 with left:
-                    st.image(result.svg_or_png_bytes, caption=f"{target_name} Attribution ({smiles_input.strip()})")
+                    st.image(
+                        result.svg_or_png_bytes,
+                        caption=f"{target_name} Attribution ({smiles_input.strip()})",
+                    )
                 with right:
-                    st.metric(f"{target_name} Predicted Toxicity Probability", f"{result.predicted_prob:.4f}")
-                    st.write("**RDKit SMARTS Toxicophore Matches:**", result.matched_toxicophores or ["None detected"])
+                    st.metric(
+                        f"{target_name} Predicted Toxicity Probability",
+                        f"{result.predicted_prob:.4f}",
+                    )
+                    st.write(
+                        "**RDKit SMARTS Toxicophore Matches:**",
+                        result.matched_toxicophores or ["None detected"],
+                    )
                     st.info(result.alignment_note)
             except Exception as exc:
                 st.error(str(exc))
